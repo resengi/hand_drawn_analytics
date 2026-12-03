@@ -1,3 +1,12 @@
+## 0.2.0
+
+> Note: This release has breaking changes.
+
+ - **BREAKING** **FEAT**: Breaking migration to latest hand_drawn_toolkit ([#7](https://github.com/resengi/hand_drawn_analytics/issues/7)). ([6c3e454d](https://github.com/resengi/hand_drawn_analytics/commit/6c3e454d1edc45730cdbe339c51591467982f381))
+
+    This migrates the code to use material_ui and the latest versions of its dependencies. This also cleans up the CI pipeline.
+
+
 ## 0.1.1
 
  - **FIX**: restoring previous version and updating workflow for correct deployment ([#5](https://github.com/resengi/hand_drawn_analytics/issues/5)). ([4c4a03db](https://github.com/resengi/hand_drawn_analytics/commit/4c4a03dbc0eb7102a976d6a4bd57b9b123e8fd93))
