@@ -9,8 +9,10 @@ import 'package:flutter/painting.dart' show Color;
 /// [BridgePalette.resolve]). [semanticTag] is the opaque `semanticTag` carried
 /// on the analytics result (when present); [key] is the bucket key for the
 /// item being colored (when applicable).
-typedef SemanticColorResolver =
-    Color? Function(String? semanticTag, BucketKey? key);
+typedef SemanticColorResolver = Color? Function(
+  String? semanticTag,
+  BucketKey? key,
+);
 
 /// An ordered color palette plus the bridge's coloring resolution order.
 ///

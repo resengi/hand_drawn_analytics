@@ -2,8 +2,8 @@ import 'dart:math' as math;
 
 import 'package:analytics_toolkit/analytics_toolkit.dart';
 import 'package:flutter/foundation.dart' show listEquals;
-import 'package:flutter/material.dart';
 import 'package:hand_drawn_toolkit/hand_drawn_toolkit.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../errors.dart';
 import '../formatters.dart';
@@ -65,7 +65,7 @@ class HandDrawnAnalyticsTable extends StatelessWidget {
   /// Whether to append a footer row noting truncated rows. Defaults to true.
   final bool showTruncationFooter;
 
-  /// Builds the footer label for [truncatedCount] hidden rows. Defaults to
+  /// Builds the footer label for `truncatedCount` hidden rows. Defaults to
   /// "+N more".
   final String Function(int truncatedCount)? truncatedFooterBuilder;
 

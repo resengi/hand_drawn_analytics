@@ -1,5 +1,5 @@
 import 'package:analytics_toolkit/analytics_toolkit.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:hand_drawn_toolkit/hand_drawn_toolkit.dart';
 
 import '../analytics_scope.dart';
@@ -408,8 +408,10 @@ class HandDrawnAnalyticsWidget extends StatelessWidget {
 
 /// A predicate deciding whether a widget should reload in response to an
 /// [AnalyticsChange]. [mySourceIds] is the set of source ids the widget reads.
-typedef AnalyticsCardReloadPredicate =
-    bool Function(AnalyticsChange change, Set<String> mySourceIds);
+typedef AnalyticsCardReloadPredicate = bool Function(
+  AnalyticsChange change,
+  Set<String> mySourceIds,
+);
 
 /// The default reload policy (matches the locked change semantics):
 ///

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Replaced by the value of `flutter build web --base-href`. -->
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <title>hand_drawn_analytics demo</title>
+  <meta name="description" content="Interactive demo of hand_drawn_analytics: a dashboard of hand-drawn Flutter charts and tables computed from raw records by analytics_toolkit queries; edit the data and watch them recompute.">
+  <meta name="theme-color" content="#F5F0E8">
+
+  <link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.json">
+
+  <style>
+    html, body { margin: 0; height: 100%; background: #F5F0E8; }
+    #loading {
+      position: fixed; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      color: #2C2C2C; font: 16px system-ui, sans-serif;
+    }
+  </style>
+</head>
+<body>
+  <div id="loading">Loading the demo…</div>
+  <script>
+    // On Flutter's first frame: remove the loading text and, when the demo
+    // is embedded in a page of the same site (the Open Source page of
+    // www.resengi.io), tell that page it has loaded. The demo name must match
+    // the card's data-slug there.
+    window.addEventListener('flutter-first-frame', function () {
+      var loading = document.getElementById('loading');
+      if (loading) loading.remove();
+      if (window.parent !== window) {
+        window.parent.postMessage(
+          { type: 'resengi:flutter-demo-ready', demo: 'hand-drawn-analytics' },
+          window.location.origin
+        );
+      }
+    });
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

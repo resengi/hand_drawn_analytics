@@ -1,7 +1,7 @@
 import 'package:analytics_toolkit/analytics_toolkit.dart';
-import 'package:flutter/material.dart';
 import 'package:hand_drawn_analytics/hand_drawn_analytics.dart';
 import 'package:hand_drawn_toolkit/hand_drawn_toolkit.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// End-to-end demo of `hand_drawn_analytics`.
 ///
@@ -13,11 +13,12 @@ import 'package:hand_drawn_toolkit/hand_drawn_toolkit.dart';
 ///
 /// Two entry points are shown:
 ///
-/// - The query-backed chart widgets (`HandDrawnAnalyticsBarChart` and
-///   `HandDrawnAnalyticsScatterPlot` here): construct one in code with a query
-///   and a styling template; it runs the query and renders. The type is known
-///   statically, so their tap callbacks are typed — the bar chart reports a
-///   [BarHitTestResult] on a hit and clears its readout via `onTapMiss`.
+/// - The query-backed chart widgets (`HandDrawnAnalyticsBarChart`,
+///   `HandDrawnAnalyticsLineChart` and `HandDrawnAnalyticsScatterPlot` here):
+///   construct one in code with a query and a styling template; it runs the
+///   query and renders. The type is known statically, so tap callbacks are
+///   typed — the bar and line charts report a [BarHitTestResult] or
+///   [LineHitTestResult] on a hit and clear their readout via `onTapMiss`.
 /// - [HandDrawnAnalyticsCard]: the spec-driven dashboard unit. It decodes a
 ///   persisted [AnalyticsWidgetSpec] (query + display-type + date-range, all
 ///   JSON), runs it, and routes the result through the dispatcher. The display
@@ -628,11 +629,12 @@ class _DashboardPageState extends State<DashboardPage> {
               title: 'Query-backed widgets (direct)',
               intro:
                   'Constructed in code with a query and a styling template. '
-                  'Because the type is known statically, the tap callbacks are '
-                  'typed: each chart reports a hit (a BarHitTestResult or '
-                  'LineHitTestResult) and clears its readout on a miss '
-                  '(onTapMiss). The bar charts also expose a legend-layout '
-                  'toggle, which simply swaps the template\'s legendConfig.',
+                  'Because the type is known statically, the bar and line '
+                  'charts have typed tap callbacks: each reports a hit (a '
+                  'BarHitTestResult or LineHitTestResult) and clears its '
+                  'readout on a miss (onTapMiss). The stacked bar chart also '
+                  'has a legend-layout toggle, which swaps the template\'s '
+                  'legendConfig.',
             ),
             const SizedBox(height: 12),
             _InteractiveBar(pageRange: () => _pageRange),
@@ -844,24 +846,22 @@ class _LegendToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 6,
       children: [
         const Text(
           'Legend: ',
           style: TextStyle(fontSize: 12, color: Color(0xFF7A766E)),
         ),
-        const SizedBox(width: 6),
         for (var i = 0; i < _legendConfigs.length; i++)
-          Padding(
-            padding: const EdgeInsets.only(right: 6),
-            child: ChoiceChip(
-              label: Text(
-                _legendConfigs[i].$1,
-                style: const TextStyle(fontSize: 11.5),
-              ),
-              selected: i == index,
-              onSelected: (_) => onChanged(i),
+          ChoiceChip(
+            label: Text(
+              _legendConfigs[i].$1,
+              style: const TextStyle(fontSize: 11.5),
             ),
+            selected: i == index,
+            onSelected: (_) => onChanged(i),
           ),
       ],
     );

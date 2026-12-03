@@ -18,14 +18,16 @@ topics:
   - data-visualization
 
 environment:
-  sdk: ^3.10.1
+  sdk: ^3.13.0
+  flutter: ">=3.47.0"
 
 dependencies:
   flutter:
     sdk: flutter
   analytics_toolkit: ^0.2.0
-  hand_drawn_toolkit: ^0.5.0
+  hand_drawn_toolkit: ^0.6.0
   intl: ^0.20.2
+  material_ui: ^1.11.1
 
 dev_dependencies:
   flutter_test:

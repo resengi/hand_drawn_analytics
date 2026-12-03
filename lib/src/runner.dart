@@ -16,11 +16,10 @@ typedef ListSourcesFn = List<SourceDef> Function();
 /// avoid materializing out-of-range records and lets the cache key correctly
 /// on `(sourceId, dateBound)`. A fetcher that ignores it still works — it
 /// simply returns the full set and relies on the executor's in-memory filter.
-typedef FetchRecordsFn =
-    Future<List<SourceRecord>> Function(
-      String sourceId, {
-      (DateTime, DateTime)? dateBound,
-    });
+typedef FetchRecordsFn = Future<List<SourceRecord>> Function(
+  String sourceId, {
+  (DateTime, DateTime)? dateBound,
+});
 
 /// Executes a fully-prepared request and returns the typed result,
 /// synchronously or asynchronously. The default runs
