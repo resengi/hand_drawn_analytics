@@ -1,0 +1,15 @@
+name: Flutter
+description: Installs the Flutter this repository builds with.
+
+inputs:
+  version:
+    description: The Flutter version.
+    default: 3.50.1
+
+runs:
+  using: composite
+  steps:
+    # The commit the Dart team's publish workflow pins (v4.4).
+    - uses: flutter-actions/setup-flutter@6e2468fd827c4a7337cd4b835a6049b78bc0bd1f
+      with:
+        version: ${{ inputs.version }}

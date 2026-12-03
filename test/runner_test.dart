@@ -103,47 +103,44 @@ PairedQuerySpec _pairedByDay() =>
 
 void main() {
   group('date range into execution', () {
-    test(
-      'a TimeGroupBy(day) query over a sparse range densifies gap days',
-      () async {
-        final start = DateTime.utc(2025, 4, 1);
-        // CustomRange endpoints are inclusive, so Apr 1–7 spans seven days. The
-        // records land on the first and last day, leaving five gap days between.
-        final end = DateTime.utc(2025, 4, 7);
-        final records = [
-          SourceRecord(
-            fields: {
-              'at': DateTimeValue(DateTime.utc(2025, 4, 1, 9)),
-              'n': const IntValue(1),
-            },
-          ),
-          SourceRecord(
-            fields: {
-              'at': DateTimeValue(DateTime.utc(2025, 4, 7, 9)),
-              'n': const IntValue(1),
-            },
-          ),
-        ];
+    test('a TimeGroupBy(day) query over a sparse range densifies gap days', () async {
+      final start = DateTime.utc(2025, 4, 1);
+      // CustomRange endpoints are inclusive, so Apr 1–7 spans seven days. The
+      // records land on the first and last day, leaving five gap days between.
+      final end = DateTime.utc(2025, 4, 7);
+      final records = [
+        SourceRecord(
+          fields: {
+            'at': DateTimeValue(DateTime.utc(2025, 4, 1, 9)),
+            'n': const IntValue(1),
+          },
+        ),
+        SourceRecord(
+          fields: {
+            'at': DateTimeValue(DateTime.utc(2025, 4, 7, 9)),
+            'n': const IntValue(1),
+          },
+        ),
+      ];
 
-        final runner = WidgetQueryRunner(
-          listSources: () => [_source()],
-          fetchRecords: (_, {dateBound}) async => records,
-        );
+      final runner = WidgetQueryRunner(
+        listSources: () => [_source()],
+        fetchRecords: (_, {dateBound}) async => records,
+      );
 
-        final result = await runner.runSingle(
-          _countByDay().query,
-          dateRangeMode: FixedOverride(
-            range: CustomRange(start: start, end: end),
-          ),
-        );
-        final single = result.okOrNull! as SingleResult;
-        final temporal = single.result as SeriesResult;
-        // One bucket per day in the range, including the five empty ones, so a
-        // temporal chart dips to zero rather than bridging the gap.
-        expect(temporal.buckets, hasLength(7));
-        expect(temporal.buckets.any((b) => b.isSynthetic), isTrue);
-      },
-    );
+      final result = await runner.runSingle(
+        _countByDay().query,
+        dateRangeMode: FixedOverride(
+          range: CustomRange(start: start, end: end),
+        ),
+      );
+      final single = result.okOrNull! as SingleResult;
+      final temporal = single.result as SeriesResult;
+      // One bucket per day in the range, including the five empty ones, so a
+      // temporal chart dips to zero rather than bridging the gap.
+      expect(temporal.buckets, hasLength(7));
+      expect(temporal.buckets.any((b) => b.isSynthetic), isTrue);
+    });
 
     test(
       'the executor seam receives the same range passed to the fetcher',

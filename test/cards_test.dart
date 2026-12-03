@@ -1,8 +1,8 @@
 import 'package:analytics_toolkit/analytics_toolkit.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hand_drawn_analytics/hand_drawn_analytics.dart';
 import 'package:hand_drawn_toolkit/hand_drawn_toolkit.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'support.dart';
 

@@ -1,7 +1,7 @@
 import 'package:analytics_toolkit/analytics_toolkit.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hand_drawn_analytics/hand_drawn_analytics.dart';
+import 'package:material_ui/material_ui.dart';
 
 // The scope derives one runner from its sources and cache and keeps that
 // instance stable across rebuilds; only replacing sources or cache derives a

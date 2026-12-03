@@ -1,7 +1,7 @@
 import 'package:analytics_toolkit/analytics_toolkit.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
-import 'package:flutter/material.dart';
 import 'package:hand_drawn_toolkit/hand_drawn_toolkit.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../analytics_scope.dart';
 import '../colors.dart';

@@ -1,5 +1,5 @@
 import 'package:analytics_toolkit/analytics_toolkit.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:hand_drawn_toolkit/hand_drawn_toolkit.dart';
 
 import '../errors.dart';

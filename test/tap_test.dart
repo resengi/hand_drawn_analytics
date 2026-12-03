@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hand_drawn_analytics/src/widgets/chart_internals.dart';
+import 'package:material_ui/material_ui.dart';
 
 // `wrapWithTap` is the single gesture seam all four chart widgets route through,
 // so its hit/miss routing is exercised here in isolation: the test supplies the

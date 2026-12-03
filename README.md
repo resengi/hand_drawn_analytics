@@ -17,6 +17,8 @@ never reinterprets your query**.
 |:---:|:---:|:---:|:---:|
 | ![Spec-driven dashboard cards](https://raw.githubusercontent.com/resengi/hand_drawn_analytics/main/assets/example_dashboard.png) | ![Query-backed interactive charts](https://raw.githubusercontent.com/resengi/hand_drawn_analytics/main/assets/example_charts.png) | ![Resizable analytics table](https://raw.githubusercontent.com/resengi/hand_drawn_analytics/main/assets/example_tables.png) | ![Streak leaderboard](https://raw.githubusercontent.com/resengi/hand_drawn_analytics/main/assets/example_streaks.png) |
 
+**[Try the live demo](https://www.resengi.io/hand_drawn_analytics/)** to edit the data and watch the charts recompute, in your browser.
+
 ## Features
 
 - **Query-backed widgets**: bar, line, scatter, and table widgets that
@@ -54,6 +56,10 @@ never reinterprets your query**.
   cells, big numbers, axis ticks, unit labels, and bucket-key labels, reactive
   to runtime locale switches
 
+## Requirements
+
+Flutter 3.47.0 or later, and an app built on [`material_ui`](https://pub.dev/packages/material_ui): the big number's default value style is `material_ui`'s `Theme` `headlineMedium`, which follows the app's theme only under `material_ui`'s `MaterialApp`. The cards' edit icon is a Material icon, so the app sets `uses-material-design: true`.
+
 ## Installation
 
 Add the package to your `pubspec.yaml` alongside the two packages it bridges:
@@ -62,7 +68,7 @@ Add the package to your `pubspec.yaml` alongside the two packages it bridges:
 dependencies:
   hand_drawn_analytics: ^0.1.1
   analytics_toolkit: ^0.2.0    # used directly to build queries
-  hand_drawn_toolkit: ^0.5.0   # used directly to build chart styling templates
+  hand_drawn_toolkit: ^0.6.0   # used directly to build chart styling templates
 ```
 
 Then run:
@@ -837,7 +843,7 @@ exactly once.
 
 ## Status
 
-Pre-1.0 (`0.1.0`). The public API may still change before `1.0.0`; while the
+Pre-1.0. The public API may still change before `1.0.0`; while the
 package is pre-1.0, breaking changes ship as minor version bumps, per pub's
 [pre-1.0 versioning semantics](https://dart.dev/tools/pub/versioning#semantic-versions).
 The package targets published `analytics_toolkit` and `hand_drawn_toolkit`
