@@ -48,9 +48,25 @@ jobs:
     name: Build the demo
     runs-on: ubuntu-latest
     if: github.actor != 'resengi-release-bot[bot]'
+    permissions:
+      contents: read
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/flutter
       - run: flutter build web --wasm --no-web-resources-cdn
         working-directory: example
+      # The image demo.yml deploys for link previews, to look at here. A
+      # failure fails pull requests, but not main: there, CI failing would
+      # hold up the release.
+      - id: capture
+        continue-on-error: ${{ github.event_name != 'pull_request' }}
+        timeout-minutes: 10
+        uses: ./.github/actions/og-image
+      - if: steps.capture.outcome == 'success'
+        uses: actions/upload-artifact@v7
+        with:
+          name: og-image
+          path: example/build/web/og-image.png
