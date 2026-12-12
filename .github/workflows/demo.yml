@@ -1,11 +1,17 @@
 name: Demo
 
 # Deploys the example to GitHub Pages after each successful publish to
-# pub.dev, built from the published commit.
+# pub.dev, built from the published commit. Run by hand on main, it deploys
+# main without a release.
+#
+# Build makes the site; Link preview image runs Playwright, the one package
+# this workflow takes from npm, in a job of its own; Assemble adds to the
+# site only the PNG that job made, once checked; Deploy publishes the site.
 on:
   workflow_run:
     workflows: [Publish]
     types: [completed]
+  workflow_dispatch:
 
 concurrency:
   group: pages
@@ -14,28 +20,167 @@ concurrency:
 jobs:
   build:
     name: Build
-    if: github.event.workflow_run.conclusion == 'success'
+    if: >-
+      (github.event_name == 'workflow_dispatch'
+        && github.ref_name == github.event.repository.default_branch)
+      || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # To read the site's address from the Pages API.
+      pages: read
+    outputs:
+      site-sha256: ${{ steps.hash.outputs.sha256 }}
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+      # Where GitHub Pages serves this repository, e.g.
+      # https://www.resengi.io/page_turn_animation/.
+      - name: Look up the demo's address
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          url=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .html_url)
+          # The API answers http:// while HTTPS is not enforced, but Pages
+          # serves https:// as well, which link previews want.
+          case $url in
+            http://*)
+              echo "::notice::GitHub Pages gives $url; using https://."
+              url="https://${url#http://}"
+              ;;
+          esac
+          if [[ ! $url =~ ^https://[A-Za-z0-9.-]+(/[A-Za-z0-9._/-]*)?$ ]]; then
+            echo "::error::Unexpected GitHub Pages address: $url"
+            exit 1
+          fi
+          echo "url=${url%/}/" >> "$GITHUB_OUTPUT"
+          echo "path=${BASH_REMATCH[1]%/}/" >> "$GITHUB_OUTPUT"
+      - uses: ./.github/actions/flutter
+      - name: Build the example for the web
+        working-directory: example
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.path }}
+        run: >-
+          flutter build web --wasm --no-web-resources-cdn
+          --base-href "$BASE_PATH"
+      # The image's URL changes with each commit deployed, so that LinkedIn
+      # and the like fetch it again rather than show the one they cached.
+      - name: Fill in the demo's address
+        working-directory: example/build/web
+        env:
+          PAGE_URL: ${{ steps.pages.outputs.url }}
+          COMMIT: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          IMAGE_URL="${PAGE_URL}og-image.png?v=${COMMIT::12}"
+          sed -i \
+            -e "s|[$]DEMO_PAGE_URL|$PAGE_URL|g" \
+            -e "s|[$]DEMO_IMAGE_URL|$IMAGE_URL|g" \
+            index.html
+          if grep -n '[$]DEMO_' index.html; then
+            echo "::error::index.html has a placeholder left unfilled."
+            exit 1
+          fi
+      # Of the files the artifact keeps: hidden files are left out.
+      - name: Hash the site
+        id: hash
+        working-directory: example/build/web
+        run: |
+          sum=$(find . -type f ! -path '*/.*' -print0 | LC_ALL=C sort -z \
+            | xargs -0 sha256sum | sha256sum | cut -d ' ' -f 1)
+          echo "sha256=$sum" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: example/build/web
+          retention-days: 1
+
+  og-image:
+    name: Link preview image
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
 
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
-      - uses: ./.github/actions/flutter
-      - name: Build the example for the web
-        working-directory: example
-        run: >-
-          flutter build web --wasm --no-web-resources-cdn
-          --base-href "/${{ github.event.repository.name }}/"
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: site
+      # A failed capture costs the link previews their image, not the deploy.
+      - id: capture
+        continue-on-error: true
+        uses: ./.github/actions/og-image
+        with:
+          web-dir: site
+      - if: steps.capture.outcome == 'success'
+        uses: actions/upload-artifact@v7
+        with:
+          name: og-image
+          path: site/og-image.png
+          retention-days: 1
+
+  assemble:
+    name: Assemble
+    needs: [build, og-image]
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions: {}
+
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: site
+      - name: Check the site is the one Build made
+        working-directory: site
+        env:
+          WANT: ${{ needs.build.outputs.site-sha256 }}
+        run: |
+          sum=$(find . -type f ! -path '*/.*' -print0 | LC_ALL=C sort -z \
+            | xargs -0 sha256sum | sha256sum | cut -d ' ' -f 1)
+          if [ "$sum" != "$WANT" ]; then
+            echo "::error::The site is not the one Build made."
+            exit 1
+          fi
+      - id: image
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          name: og-image
+          path: og-image
+      # Of what Link preview image hands on, takes og-image.png alone, and
+      # only if it is a 1200×630 PNG of at most 5 MB.
+      - name: Add the link preview image
+        run: |
+          rm -f site/og-image.png
+          f=og-image/og-image.png
+          # The PNG signature, the IHDR chunk, then a width of 1200 and a
+          # height of 630.
+          want=89504e470d0a1a0a0000000d49484452000004b000000276
+          if [ -f "$f" ] && [ ! -L "$f" ] \
+            && [ "$(od -An -tx1 -N24 "$f" | tr -d ' \n')" = "$want" ] \
+            && [ "$(stat -c %s "$f")" -le 5000000 ]; then
+            cp "$f" site/og-image.png
+          else
+            echo "::warning::No valid link preview image; deploying without it."
+          fi
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: example/build/web
+          path: site
 
   deploy:
     name: Deploy
-    needs: build
+    needs: assemble
+    if: ${{ !cancelled() && needs.assemble.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       pages: write

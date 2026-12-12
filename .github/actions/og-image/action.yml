@@ -1,0 +1,62 @@
+name: Link preview image
+description: >-
+  Captures the top of the built demo's first frame as og-image.png in the
+  build, the 1200×630 image its link previews show.
+
+inputs:
+  web-dir:
+    description: The built demo, served at the path its base href names.
+    default: example/build/web
+  screen:
+    description: >-
+      The screen the demo is laid out on, in CSS pixels, as WIDTHxHEIGHT.
+      The image is its top, at its full width, scaled to 1200 pixels wide.
+    default: 932x932
+
+runs:
+  using: composite
+  steps:
+    # Exactly what package-lock.json pins, checked against its hashes, with
+    # no install scripts run. No browser: the capture drives the runner's own
+    # Chrome.
+    - name: Install Playwright
+      shell: bash
+      env:
+        PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+      run: |
+        mkdir -p "$RUNNER_TEMP/og-image"
+        cp "$GITHUB_ACTION_PATH"/package{,-lock}.json "$RUNNER_TEMP/og-image/"
+        npm ci --ignore-scripts --no-audit --no-fund \
+          --prefix "$RUNNER_TEMP/og-image"
+
+    # Playwright's code runs only here, and as a user of its own with an
+    # empty environment: no token, no sudo, no access to the runner's files
+    # or processes. It reads a copy of the site and writes to a folder of its
+    # own, from which only og-image.png comes back, read as that user.
+    - name: Capture the first frame
+      shell: bash
+      env:
+        WEB_DIR: ${{ inputs.web-dir }}
+        SCREEN: ${{ inputs.screen }}
+      run: |
+        id og-capture >/dev/null 2>&1 || sudo useradd --system \
+          --no-create-home --shell /usr/sbin/nologin og-capture
+        box=$(mktemp -d)
+        chmod 755 "$box"
+        cp -R "$WEB_DIR" "$box/site"
+        cp -R "$RUNNER_TEMP/og-image/node_modules" \
+          "$GITHUB_ACTION_PATH/capture.cjs" "$box/"
+        mkdir "$box/home" "$box/out"
+        sudo chown og-capture "$box/home" "$box/out"
+        status=0
+        sudo -u og-capture env -i PATH=/usr/local/bin:/usr/bin:/bin \
+          HOME="$box/home" "$(command -v node)" "$box/capture.cjs" \
+          "$box/site" "$box/out/og-image.png" "$SCREEN" || status=$?
+        sudo pkill -KILL -u og-capture || true
+        if [ "$status" -ne 0 ]; then exit "$status"; fi
+        # Read as og-capture, so a link can reach only what it could read
+        # already; written as the runner.
+        # shellcheck disable=SC2024
+        sudo -u og-capture head -c 5000000 -- "$box/out/og-image.png" \
+          > "$box/og-image.png"
+        mv "$box/og-image.png" "$WEB_DIR/og-image.png"

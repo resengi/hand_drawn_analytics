@@ -1,0 +1,8 @@
+{
+  "name": "og-image-capture",
+  "private": true,
+  "description": "Playwright, pinned for capture.cjs.",
+  "dependencies": {
+    "playwright": "1.65.2"
+  }
+}
